@@ -26,8 +26,8 @@
       --control-hover: rgba(255, 255, 255, 0.16);
       --control-active: rgba(255, 255, 255, 0.24);
       --font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      --eyeline-pos: 28vh;
-      --safe-top: env(safe-area-inset-top, 20px);
+      --eyeline-pos: calc(var(--safe-top) + 6px);
+      --safe-top: env(safe-area-inset-top, 12px);
       --safe-bottom: env(safe-area-inset-bottom, 20px);
       --safe-left: env(safe-area-inset-left, 0px);
       --safe-right: env(safe-area-inset-right, 0px);
@@ -243,7 +243,7 @@
       width: 90%;
       max-width: 800px;
       margin: 0 auto;
-      padding-top: var(--eyeline-pos);
+      padding-top: calc(var(--eyeline-pos) + 4px);
       padding-bottom: 85vh;
       color: var(--text-color);
       font-weight: 600;
@@ -580,46 +580,6 @@
       color: #FFFFFF;
     }
 
-    /* Top Quick Status Bar (minimal) */
-    .prompter-top-nav {
-      position: absolute;
-      top: calc(var(--safe-top) + 8px);
-      left: calc(var(--safe-left) + 12px);
-      right: calc(var(--safe-right) + 12px);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      z-index: 40;
-      pointer-events: none;
-      opacity: 1;
-      transition: opacity 0.3s ease;
-    }
-
-    .prompter-top-nav.hidden {
-      opacity: 0;
-    }
-
-    .nav-pill {
-      pointer-events: auto;
-      background: var(--panel-bg);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid var(--panel-border);
-      border-radius: 20px;
-      padding: 6px 14px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: rgba(255, 255, 255, 0.85);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-    }
-
-    .nav-pill:active {
-      background: var(--control-active);
-    }
-
     /* Screen Wake Lock video fallback (invisible) */
     #wake-lock-video {
       position: absolute;
@@ -690,25 +650,6 @@
        2. SCREEN: PROMPTER RUNNER
        ======================================================== -->
   <section id="prompter-view" class="view hidden">
-    <!-- Top quick buttons -->
-    <header id="top-nav" class="prompter-top-nav">
-      <button id="back-to-editor-btn" class="nav-pill">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="19" y1="12" x2="5" y2="12"></line>
-          <polyline points="12 19 5 12 12 5"></polyline>
-        </svg>
-        Редактор
-      </button>
-
-      <button id="restart-top-btn" class="nav-pill" title="В самое начало">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
-          <path d="M3 3v5h5"></path>
-        </svg>
-        В начало
-      </button>
-    </header>
-
     <!-- Subtle Recording / Activity Dot -->
     <div id="recording-dot" class="recording-dot"></div>
 
@@ -733,6 +674,13 @@
     <footer id="prompter-controls" class="prompter-controls">
       <!-- Main Toolbar -->
       <div class="controls-main-bar">
+        <button id="back-to-editor-btn" class="icon-btn" title="Вернуться в редактор">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+          </svg>
+        </button>
+
         <button id="rewind-btn" class="icon-btn" title="Сбросить в начало">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="11 19 2 12 11 5 11 19"></polygon>
@@ -861,7 +809,6 @@
     const launchPrompterBtn = document.getElementById('launch-prompter-btn')
 
     const backToEditorBtn = document.getElementById('back-to-editor-btn')
-    const restartTopBtn = document.getElementById('restart-top-btn')
     const rewindBtn = document.getElementById('rewind-btn')
     const togglePlayBtn = document.getElementById('toggle-play-btn')
     const playIcon = document.getElementById('play-icon')
@@ -870,7 +817,6 @@
     const settingsToggleBtn = document.getElementById('settings-toggle-btn')
     const settingsDrawer = document.getElementById('settings-drawer')
     const prompterControls = document.getElementById('prompter-controls')
-    const topNav = document.getElementById('top-nav')
     const recordingDot = document.getElementById('recording-dot')
     const eyelineGuide = document.getElementById('eyeline-guide')
     const countdownModal = document.getElementById('countdown-modal')
@@ -1127,7 +1073,6 @@
     const showControls = () => {
       state.controlsVisible = true
       prompterControls.classList.remove('hidden')
-      topNav.classList.remove('hidden')
       recordingDot.classList.remove('visible')
       clearTimeout(controlsHideTimeout)
     }
@@ -1136,7 +1081,6 @@
       if (!state.isPlaying || state.settingsOpen) return
       state.controlsVisible = false
       prompterControls.classList.add('hidden')
-      topNav.classList.add('hidden')
       recordingDot.classList.add('visible')
     }
 
@@ -1369,7 +1313,6 @@
       // Launch Prompter
       launchPrompterBtn.addEventListener('click', switchToPrompter)
       backToEditorBtn.addEventListener('click', switchToEditor)
-      restartTopBtn.addEventListener('click', rewindToTop)
       rewindBtn.addEventListener('click', rewindToTop)
       togglePlayBtn.addEventListener('click', togglePlay)
       settingsToggleBtn.addEventListener('click', toggleSettings)
